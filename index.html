@@ -104,6 +104,7 @@
   .fineprint { color: var(--muted); font-size: .82rem; margin: 14px 0 0; }
   .banner { display: none; padding: 12px 14px; border-radius: 10px; margin-bottom: 18px; font-size: .95rem; }
   .banner.error { display: block; background: #fdecea; color: var(--danger); border: 1px solid #f5c2bd; }
+  .banner.info { display: block; background: #fbf3e3; color: #6b4a0e; border: 1px solid #ecd9a8; }
 
   .success { display: none; text-align: center; padding: 24px 4px; }
   .success .tick { width: 64px; height: 64px; border-radius: 50%; background: var(--ok); color: #fff; display: grid; place-items: center; margin: 0 auto 18px; font-size: 32px; }
@@ -151,8 +152,6 @@
       <form id="form" novalidate>
         <h2>Property inquiry</h2>
         <p class="sub">Fields marked with * are required.</p>
-
-        <div class="banner" id="banner" role="alert"></div>
 
         <fieldset>
           <legend>I want to *</legend>
@@ -222,6 +221,8 @@
 
         <div class="hp" aria-hidden="true"><label>Leave empty <input type="text" id="company" tabindex="-1" autocomplete="off"></label></div>
 
+        <div class="banner" id="banner" role="alert" aria-live="assertive"></div>
+
         <button class="submit" id="submitBtn" type="submit">Send inquiry</button>
         <p class="fineprint">We use your details only to respond to this inquiry.</p>
       </form>
@@ -240,7 +241,7 @@
 <script>
   /* ====== SETTINGS: change these ====== */
   const CONFIG = {
-    webhookUrl: 'https://n8n.thinkcode.it/webhook/aab7489f-7d39-49c4-a15f-55357b9fb831',
+    endpoint: '/api/submit',   // Vercel proxy (avoids CORS). Direct n8n URL also works if CORS is enabled
     companyName: 'UrbanKey Real Estate',
     logoUrl: 'logo.png',    // keep logo.png in the same folder as this file
     showCallCheckbox: false // keep false until a phone provider is set up
@@ -307,17 +308,21 @@
     return msg;
   }
 
-  function showBanner(text) {
+  function showBanner(text, kind) {
     const b = $('banner');
     b.textContent = text;
-    b.className = text ? 'banner error' : 'banner';
+    b.className = text ? 'banner ' + (kind || 'error') : 'banner';
+    if (text) b.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     showBanner('');
     if ($('company').value) return;       // spam trap
-    if (!validate()) return;
+    if (!validate()) {
+      showBanner('Please fix the highlighted fields and try again.');
+      return;
+    }
 
     const payload = {
       name: $('name').value.trim(),
@@ -331,16 +336,17 @@
     const btn = $('submitBtn');
     btn.disabled = true; btn.textContent = 'Sending...';
     try {
-      const res = await fetch(CONFIG.webhookUrl, {
+      const res = await fetch(CONFIG.endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
       let data = {};
       try { data = await res.json(); } catch (_) {}
+      console.log('Server response', res.status, data);
 
       if (res.ok && data.status === 'duplicate') {
-        showBanner('We already received this inquiry in the last 24 hours. Check your email, or change your requirements and send again.');
+        showBanner('We already received this inquiry in the last 24 hours. Check your email, or change your requirements and send again.', 'info');
       } else if (res.ok) {
         form.style.display = 'none';
         $('success').style.display = 'block';
@@ -349,6 +355,7 @@
         showBanner(data.reason || 'Something went wrong. Check your details and try again.');
       }
     } catch (err) {
+      console.error('Submit failed:', err);
       showBanner('We could not reach the server. Check your connection and try again.');
     } finally {
       btn.disabled = false; btn.textContent = 'Send inquiry';
