@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Property Inquiry | UrbanKey Real Estate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ====== BRAND SETTINGS: change colors here ====== */
+  :root {
+    --brand: #0e0e10;        /* main color (left panel, toggle) */
+    --brand-deep: #070708;
+    --accent: #c9a24b;       /* gold: buttons and highlights */
+    --accent-dark: #a98530;
+    --paper: #f3f5f8;
+    --ink: #17212f;
+    --muted: #5d6b7e;
+    --line: #d5dce6;
+    --danger: #b42318;
+    --ok: #17803d;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: 'Figtree', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+    line-height: 1.5;
+  }
+  .shell { min-height: 100vh; display: grid; grid-template-columns: minmax(300px, 5fr) 7fr; }
+
+  /* Left brand panel */
+  .brand-panel {
+    background: var(--brand);
+    color: #fff;
+    padding: 48px 44px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 40px;
+    background-image: none;
+  }
+  .logo-row { display: flex; align-items: center; gap: 12px; }
+  .logo-row img { width: 100%; max-width: 400px; height: auto; display: none; border-radius: 12px; }
+  .logo-row .wordmark { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 1.35rem; letter-spacing: .2px; }
+  .brand-panel h1 {
+    font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700;
+    font-size: clamp(1.9rem, 3.2vw, 2.8rem); line-height: 1.08; margin: 0 0 16px; max-width: 14ch;
+  }
+  .brand-panel .lead { color: #c9c3b5; max-width: 38ch; margin: 0; }
+  .steps { list-style: none; margin: 0; padding: 0; counter-reset: step; display: grid; gap: 16px; }
+  .steps li { counter-increment: step; display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; color: #d9d4c7; font-size: .95rem; }
+  .steps li::before {
+    content: counter(step);
+    width: 34px; height: 34px; border-radius: 50%;
+    border: 1.5px solid var(--accent); color: var(--accent);
+    display: grid; place-items: center; font-weight: 600;
+  }
+  .steps b { color: #fff; display: block; font-weight: 600; }
+
+  /* Form side */
+  .form-side { padding: 48px 40px; display: flex; justify-content: center; align-items: flex-start; }
+  .card { width: 100%; max-width: 620px; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 36px; }
+  .card h2 { font-family: 'Bricolage Grotesque', sans-serif; font-size: 1.6rem; margin: 0 0 4px; color: var(--brand); }
+  .card .sub { margin: 0 0 24px; color: var(--muted); }
+
+  fieldset { border: 0; padding: 0; margin: 0 0 20px; min-width: 0; }
+  legend, label.lbl { display: block; font-weight: 600; font-size: .92rem; margin-bottom: 8px; padding: 0; }
+  .hint { font-weight: 400; color: var(--muted); }
+
+  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0; border: 1.5px solid var(--brand); border-radius: 10px; overflow: hidden; }
+  .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg label { text-align: center; padding: 12px 10px; cursor: pointer; font-weight: 600; color: var(--brand); background: #fff; }
+  .seg input:checked + label { background: var(--brand); color: #fff; }
+  .seg input:focus-visible + label { outline: 3px solid var(--accent); outline-offset: -3px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chips input { position: absolute; opacity: 0; pointer-events: none; }
+  .chips label { padding: 10px 20px; border: 1.5px solid var(--line); border-radius: 999px; cursor: pointer; font-weight: 500; background: #fff; }
+  .chips input:checked + label { border-color: var(--accent); background: #fbf3e3; color: #6b4a0e; font-weight: 600; }
+  .chips input:focus-visible + label { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .field { margin-bottom: 18px; }
+  input[type=text], input[type=tel], input[type=email], select, textarea {
+    width: 100%; font: inherit; color: inherit;
+    padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff;
+  }
+  textarea { min-height: 92px; resize: vertical; }
+  input:focus, select:focus, textarea:focus { outline: 3px solid rgba(201,162,75,.4); border-color: var(--accent); }
+  .invalid { border-color: var(--danger) !important; }
+  .err { color: var(--danger); font-size: .85rem; margin-top: 6px; min-height: 1em; }
+
+  .check { display: flex; gap: 10px; align-items: flex-start; margin: 4px 0 20px; font-size: .95rem; }
+  .check input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--accent); }
+
+  button.submit {
+    width: 100%; font: inherit; font-weight: 600; font-size: 1.05rem;
+    background: var(--accent); color: #14110a; border: 0; border-radius: 10px;
+    padding: 15px 20px; cursor: pointer;
+  }
+  button.submit:hover { background: var(--accent-dark); }
+  button.submit:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
+  button.submit[disabled] { opacity: .6; cursor: wait; }
+  .fineprint { color: var(--muted); font-size: .82rem; margin: 14px 0 0; }
+  .banner { display: none; padding: 12px 14px; border-radius: 10px; margin-bottom: 18px; font-size: .95rem; }
+  .banner.error { display: block; background: #fdecea; color: var(--danger); border: 1px solid #f5c2bd; }
+
+  .success { display: none; text-align: center; padding: 24px 4px; }
+  .success .tick { width: 64px; height: 64px; border-radius: 50%; background: var(--ok); color: #fff; display: grid; place-items: center; margin: 0 auto 18px; font-size: 32px; }
+  .success h2 { margin-bottom: 8px; }
+  .success p { color: var(--muted); max-width: 40ch; margin: 0 auto 8px; }
+
+  .hp { position: absolute; left: -9999px; height: 0; overflow: hidden; }
+
+  @media (max-width: 860px) {
+    .shell { grid-template-columns: 1fr; }
+    .brand-panel { padding: 28px 22px; gap: 24px; }
+    .brand-panel h1 { max-width: none; }
+    .steps { display: none; }
+    .form-side { padding: 22px 14px 40px; }
+    .card { padding: 24px 18px; }
+    .grid2 { grid-template-columns: 1fr; gap: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <aside class="brand-panel">
+    <div>
+      <div class="logo-row">
+        <img id="logo" alt="UrbanKey Real Estate logo">
+        <span class="wordmark" id="wordmark">UrbanKey Real Estate</span>
+      </div>
+    </div>
+    <div>
+      <h1>Tell us what you are looking for.</h1>
+      <p class="lead">Share your requirements and we will match you with available properties and email you a shortlist.</p>
+    </div>
+    <ol class="steps">
+      <li><div><b>Send your requirements</b>It takes about a minute.</div></li>
+      <li><div><b>We match properties</b>Only listings that are available right now.</div></li>
+      <li><div><b>You get an email</b>With your shortlist and an option to book a viewing.</div></li>
+    </ol>
+  </aside>
+
+  <main class="form-side">
+    <div class="card">
+
+      <form id="form" novalidate>
+        <h2>Property inquiry</h2>
+        <p class="sub">Fields marked with * are required.</p>
+
+        <div class="banner" id="banner" role="alert"></div>
+
+        <fieldset>
+          <legend>I want to *</legend>
+          <div class="seg">
+            <input type="radio" name="purpose" id="p-buy" value="buy" checked><label for="p-buy">Buy</label>
+            <input type="radio" name="purpose" id="p-rent" value="rent"><label for="p-rent">Rent</label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Property type *</legend>
+          <div class="chips">
+            <input type="radio" name="ptype" id="t-house" value="house" checked><label for="t-house">House</label>
+            <input type="radio" name="ptype" id="t-flat" value="flat"><label for="t-flat">Flat</label>
+            <input type="radio" name="ptype" id="t-plot" value="plot"><label for="t-plot">Plot</label>
+          </div>
+        </fieldset>
+
+        <div class="grid2">
+          <div class="field">
+            <label class="lbl" for="location">Area or city *</label>
+            <input type="text" id="location" placeholder="e.g. DHA Lahore" autocomplete="off">
+            <div class="err" data-for="location"></div>
+          </div>
+          <div class="field" id="bedsField">
+            <label class="lbl" for="beds">Bedrooms</label>
+            <select id="beds">
+              <option value="">Any</option>
+              <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="lbl" for="budget"><span id="budgetLabel">Maximum budget</span> <span class="hint">(PKR)</span></label>
+          <input type="text" id="budget" placeholder="e.g. 3 crore or 50 lakh" autocomplete="off">
+        </div>
+
+        <div class="grid2">
+          <div class="field">
+            <label class="lbl" for="name">Full name *</label>
+            <input type="text" id="name" autocomplete="name">
+            <div class="err" data-for="name"></div>
+          </div>
+          <div class="field">
+            <label class="lbl" for="phone">Mobile number *</label>
+            <input type="tel" id="phone" placeholder="03XX XXXXXXX" autocomplete="tel">
+            <div class="err" data-for="phone"></div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="lbl" for="email">Email *</label>
+          <input type="email" id="email" placeholder="you@example.com" autocomplete="email">
+          <div class="err" data-for="email"></div>
+        </div>
+
+        <div class="field">
+          <label class="lbl" for="details">Anything else? <span class="hint">(optional)</span></label>
+          <textarea id="details" placeholder="Furnished, parking, preferred timeline..."></textarea>
+        </div>
+
+        <div class="check" id="callRow" hidden>
+          <input type="checkbox" id="callme">
+          <label for="callme">Call me back to discuss my requirements.</label>
+        </div>
+
+        <div class="hp" aria-hidden="true"><label>Leave empty <input type="text" id="company" tabindex="-1" autocomplete="off"></label></div>
+
+        <button class="submit" id="submitBtn" type="submit">Send inquiry</button>
+        <p class="fineprint">We use your details only to respond to this inquiry.</p>
+      </form>
+
+      <div class="success" id="success" role="status">
+        <div class="tick" aria-hidden="true">&#10003;</div>
+        <h2>Inquiry received</h2>
+        <p>Thank you. Check your email shortly. We will send matching properties, or ask for any details we are missing.</p>
+        <p><button class="submit" id="againBtn" type="button" style="max-width:260px;margin-top:14px">Send another inquiry</button></p>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script>
+  /* ====== SETTINGS: change these ====== */
+  const CONFIG = {
+    webhookUrl: 'https://n8n.thinkcode.it/webhook/aab7489f-7d39-49c4-a15f-55357b9fb831',
+    companyName: 'UrbanKey Real Estate',
+    logoUrl: 'logo.png',    // keep logo.png in the same folder as this file
+    showCallCheckbox: false // keep false until a phone provider is set up
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const form = $('form');
+
+  // Brand setup
+  document.title = 'Property Inquiry | ' + CONFIG.companyName;
+  $('wordmark').textContent = CONFIG.companyName;
+  if (CONFIG.logoUrl) {
+    $('logo').src = CONFIG.logoUrl;
+    $('logo').style.display = 'block';
+    $('wordmark').style.display = 'none';
+  }
+  if (CONFIG.showCallCheckbox) $('callRow').hidden = false;
+
+  const val = (name) => (document.querySelector('input[name="' + name + '"]:checked') || {}).value;
+
+  // UI changes by selection
+  function refreshUI() {
+    $('budgetLabel').textContent = val('purpose') === 'rent' ? 'Maximum monthly rent' : 'Maximum budget';
+    $('bedsField').style.visibility = val('ptype') === 'plot' ? 'hidden' : 'visible';
+    $('budget').placeholder = val('purpose') === 'rent' ? 'e.g. 80 thousand' : 'e.g. 3 crore or 50 lakh';
+  }
+  document.querySelectorAll('input[name=purpose], input[name=ptype]').forEach((el) => el.addEventListener('change', refreshUI));
+  refreshUI();
+
+  // Validation
+  function setErr(id, msg) {
+    const box = document.querySelector('.err[data-for="' + id + '"]');
+    if (box) box.textContent = msg || '';
+    $(id).classList.toggle('invalid', !!msg);
+  }
+  function cleanPhone(raw) { return raw.replace(/[\s\-()]/g, ''); }
+  function validPhone(p) { return /^03\d{9}$/.test(p) || /^(\+92|92)3\d{9}$/.test(p); }
+
+  function validate() {
+    let ok = true;
+    const name = $('name').value.trim();
+    const phone = cleanPhone($('phone').value);
+    const email = $('email').value.trim();
+    const location = $('location').value.trim();
+
+    setErr('name', name ? '' : 'Enter your full name.'); if (!name) ok = false;
+    setErr('location', location ? '' : 'Enter the area or city you want.'); if (!location) ok = false;
+    if (!validPhone(phone)) { setErr('phone', 'Enter a valid mobile number, like 03001234567.'); ok = false; } else setErr('phone', '');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setErr('email', 'Enter a valid email address.'); ok = false; } else setErr('email', '');
+    return ok;
+  }
+
+  function buildMessage() {
+    const purpose = val('purpose');
+    const ptype = val('ptype');
+    const beds = ptype === 'plot' ? '' : $('beds').value;
+    const budget = $('budget').value.trim();
+    const details = $('details').value.trim();
+    let msg = 'I want to ' + purpose + ' a ' + ptype;
+    if (beds) msg += ' with ' + beds + ' bedrooms';
+    msg += ' in ' + $('location').value.trim() + '.';
+    if (budget) msg += ' My maximum ' + (purpose === 'rent' ? 'monthly rent is ' : 'budget is ') + budget + '.';
+    if (details) msg += ' ' + details;
+    return msg;
+  }
+
+  function showBanner(text) {
+    const b = $('banner');
+    b.textContent = text;
+    b.className = text ? 'banner error' : 'banner';
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    showBanner('');
+    if ($('company').value) return;       // spam trap
+    if (!validate()) return;
+
+    const payload = {
+      name: $('name').value.trim(),
+      phone: cleanPhone($('phone').value),
+      email: $('email').value.trim(),
+      message: buildMessage(),
+      source: 'website',
+      call_me: CONFIG.showCallCheckbox ? $('callme').checked : false
+    };
+
+    const btn = $('submitBtn');
+    btn.disabled = true; btn.textContent = 'Sending...';
+    try {
+      const res = await fetch(CONFIG.webhookUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      let data = {};
+      try { data = await res.json(); } catch (_) {}
+
+      if (res.ok && data.status === 'duplicate') {
+        showBanner('We already received this inquiry in the last 24 hours. Check your email, or change your requirements and send again.');
+      } else if (res.ok) {
+        form.style.display = 'none';
+        $('success').style.display = 'block';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        showBanner(data.reason || 'Something went wrong. Check your details and try again.');
+      }
+    } catch (err) {
+      showBanner('We could not reach the server. Check your connection and try again.');
+    } finally {
+      btn.disabled = false; btn.textContent = 'Send inquiry';
+    }
+  });
+
+  $('againBtn').addEventListener('click', () => {
+    form.reset(); refreshUI();
+    $('success').style.display = 'none';
+    form.style.display = 'block';
+  });
+</script>
+</body>
+</html>
